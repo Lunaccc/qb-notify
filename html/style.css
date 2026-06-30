@@ -1,0 +1,134 @@
+/* ============================================================
+   Luna Notify — stil  (Tokyo Night / Luna paleti)
+   Tokenlar: _luna-brand/brand-kit.css ile birebir.
+   ============================================================ */
+:root{
+    --luna:#7aa2f7; --luna-2:#9bb8ff; --luna-deep:#3f6fb0;
+    --luna-line:rgba(122,162,247,.50);
+    --bg-1:#0f1218; --bg-2:#161b22; --bg-3:#1f262f;
+    --text:#e9ecf1; --dim:#98a0ab; --dim-2:#646c79;
+    --ok:#9ece6a; --danger:#f7768e; --warn:#e0af68; --info:#7dcfff;
+    --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.12);
+    --r:13px;
+    --ease-out:cubic-bezier(.22,1,.36,1);
+    --ease:cubic-bezier(.4,0,.2,1);
+    --font:"Segoe UI","Inter",system-ui,-apple-system,sans-serif;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ width:100%; height:100%; background:transparent; overflow:hidden; font-family:var(--font); }
+
+/* —— yığın konteyneri (oyunu engellemesin diye pointer-events yok) —— */
+#luna-notify-wrap{
+    position:fixed;
+    display:flex;
+    width:340px; max-width:34vw;
+    padding:18px;
+    pointer-events:none;
+    z-index:9999;
+}
+#luna-notify-wrap.pos-top-right    { top:0; right:0;  align-items:flex-end;   flex-direction:column; }
+#luna-notify-wrap.pos-top-left     { top:0; left:0;   align-items:flex-start; flex-direction:column; }
+#luna-notify-wrap.pos-bottom-right { bottom:0; right:0; align-items:flex-end;   flex-direction:column-reverse; }
+#luna-notify-wrap.pos-bottom-left  { bottom:0; left:0;  align-items:flex-start; flex-direction:column-reverse; }
+
+/* —— tip renkleri (sol şerit + ikon + sayaç) —— */
+.type-success{ --c:#9ece6a; --c-soft:rgba(158,206,106,.15); }
+.type-error  { --c:#f7768e; --c-soft:rgba(247,118,142,.15); }
+.type-warning{ --c:#e0af68; --c-soft:rgba(224,175,104,.15); }
+.type-primary,.type-info{ --c:#7aa2f7; --c-soft:rgba(122,162,247,.15); }
+
+/* —— toast kartı (koyu cam) —— */
+.luna-toast{
+    position:relative;
+    display:flex; align-items:center; gap:12px;
+    width:100%;
+    margin-bottom:10px;
+    padding:13px 14px 13px 16px;
+    /* NOT: backdrop-filter KULLANMA — şeffaf NUI üstünde CEF siyah kutu çizer
+       (CLAUDE.md koyu-üstüne-koyu tuzağı). Tok koyu cam zemin yeterli. */
+    background:linear-gradient(180deg, rgba(28,34,43,.97), rgba(20,25,32,.97));
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:0 18px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.20);
+    color:var(--text);
+    overflow:hidden;
+    max-height:200px;
+    pointer-events:auto;
+    animation:luna-in-right var(--anim,350ms) var(--ease-out) both;
+}
+.luna-toast.side-left{ animation-name:luna-in-left; }
+
+/* sol renk şeridi + ince parıltı */
+.luna-strip{
+    position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--c);
+    box-shadow:0 0 12px var(--c);
+}
+
+/* ikon dairesi */
+.luna-ic{
+    flex:0 0 auto;
+    width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--c-soft);
+    color:var(--c);
+}
+.luna-ic svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+
+/* metin */
+.luna-body{ flex:1 1 auto; min-width:0; }
+.luna-title{
+    font-size:13px; font-weight:700; letter-spacing:.2px;
+    color:var(--text); margin-bottom:2px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.luna-text{
+    font-size:12.5px; line-height:1.35; color:var(--dim);
+    word-break:break-word;
+}
+
+/* kapat (×) */
+.luna-close{
+    flex:0 0 auto; align-self:flex-start;
+    width:22px; height:22px; border:0; border-radius:7px;
+    background:transparent; color:var(--dim-2);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:.15s var(--ease);
+}
+.luna-close:hover{ background:var(--line-2); color:var(--text); }
+.luna-close svg{ width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
+
+/* sayaç çubuğu (görsel geri sayım) */
+.luna-bar{
+    position:absolute; left:0; bottom:0; height:2px; width:100%;
+    transform-origin:left center;
+    background:var(--c); opacity:.85;
+    animation:luna-bar-shrink var(--dur,5000ms) linear forwards;
+}
+/* hover → sayaç dursun (NUI odağı varsa) */
+.luna-toast:hover .luna-bar{ animation-play-state:paused; }
+
+/* çıkış: kay + sönüş + dikey daralma */
+.luna-toast.out{
+    animation:luna-out-right var(--anim,350ms) var(--ease) forwards;
+    pointer-events:none;
+}
+.luna-toast.out.side-left{ animation-name:luna-out-left; }
+
+/* —— keyframes —— */
+@keyframes luna-in-right{ from{ opacity:0; transform:translateX(115%); } to{ opacity:1; transform:none; } }
+@keyframes luna-in-left { from{ opacity:0; transform:translateX(-115%); } to{ opacity:1; transform:none; } }
+
+@keyframes luna-out-right{
+    0%  { opacity:1; transform:none; max-height:200px; }
+    55% { opacity:0; transform:translateX(115%); }
+    100%{ opacity:0; transform:translateX(115%); max-height:0; margin-bottom:0; padding-top:0; padding-bottom:0; border-width:0; }
+}
+@keyframes luna-out-left{
+    0%  { opacity:1; transform:none; max-height:200px; }
+    55% { opacity:0; transform:translateX(-115%); }
+    100%{ opacity:0; transform:translateX(-115%); max-height:0; margin-bottom:0; padding-top:0; padding-bottom:0; border-width:0; }
+}
+
+@keyframes luna-bar-shrink{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
